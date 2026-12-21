@@ -96,7 +96,7 @@ def generate_custom_stl(complexity_factor=1.0, height=45.0, segments=36):
         
         lines.append("  facet normal 0 0 1")
         lines.append("    outer loop")
-        lines.append("      vertex 0.00 0.00 {:.2f}".format(height))
+        lines.append(f"      vertex 0.00 0.00 {:.2f}".format(height))
         lines.append(f"      vertex {x1:.2f} {y1:.2f} {height:.2f}")
         lines.append(f"      vertex {x2:.2f} {y2:.2f} {height:.2f}")
         lines.append("    endloop")
@@ -195,8 +195,6 @@ if prompt:
 
     prompt_lower = prompt.lower()
     
-    # Seules des requêtes de fabrication explicites déclenchent la création 3D. 
-    # Les pannes, questions, "comment faire", etc., vont tout droit vers l'expert de dépannage textuel.
     explicit_model_keywords = [
         "générer un stl", "crée un stl", "créer un stl", "créer un modèle 3d", 
         "générer un modèle 3d", "fichier stl", "conçoit un objet", "modèle 3d sur-mesure", 
@@ -242,7 +240,6 @@ Retrouve tous nos guides et modèles exclusifs sur [notre site officiel](https:/
                 except Exception:
                     answer = "💡 Une erreur est survenue lors de la génération."
         else:
-            # Mode expert en dépannage et diagnostic technique (Multilingue & Analyse de photos/vidéos)
             with st.spinner("🧠 Analyse experte de ton problème et des médias par l'ingénieur..."):
                 try:
                     system_prompt = (
@@ -276,4 +273,21 @@ Retrouve tous nos guides et modèles exclusifs sur [notre site officiel](https:/
         st.markdown(answer)
         
         if preview_image_url:
-            st.image(preview_image_url, width=280, caption="Aperçu du modèle 3D gén
+            st.image(preview_image_url, width=280, caption="Aperçu du modèle 3D généré")
+
+        if zip_data:
+            st.download_button(
+                label="📦 Télécharger le dossier 3D prêt à imprimer (.zip)",
+                data=zip_data,
+                file_name="modele_3d_sur_mesure.zip",
+                mime="application/zip",
+                key=zip_key
+            )
+
+        st.session_state.messages.append({
+            "role": "assistant", 
+            "content": answer,
+            "image_preview": preview_image_url,
+            "zip_data": zip_data,
+            "zip_key": zip_key
+        })
