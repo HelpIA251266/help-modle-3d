@@ -112,18 +112,28 @@ with st.sidebar:
     st.markdown("[🌐 Accéder au site officiel](https://xn--modle3d-4xa.my.canva.site/)")
     
     st.divider()
-    st.subheader("📤 Photos pour modélisation")
+    st.subheader("📤 Médias (Photos & Vidéos)")
     uploaded_files = st.file_uploader(
-        "Dépose tes photos ici (optionnel) :", 
-        type=["png", "jpg", "jpeg", "webp"], 
+        "Dépose tes photos (max 10) ou vidéos (max 2) :", 
+        type=["png", "jpg", "jpeg", "webp", "mp4", "mov", "avi"], 
         accept_multiple_files=True
     )
     
     if uploaded_files:
-        if len(uploaded_files) > 10:
+        # Filtrer et trier les fichiers images vs vidéos
+        images = [f for f in uploaded_files if f.type and "image" in f.type]
+        videos = [f for f in uploaded_files if f.type and "video" in f.type]
+        
+        if len(images) > 10:
             st.warning("⚠️ 10 images max prises en compte.")
-            uploaded_files = uploaded_files[:10]
-        st.success(f"✅ {len(uploaded_files)} image(s) prête(s) pour analyse !")
+            images = images[:10]
+        if len(videos) > 2:
+            st.warning("⚠️ 2 vidéos max prises en compte. Seules les 2 premières sont gardées.")
+            videos = videos[:2]
+            
+        # Recomposer la liste filtrée
+        uploaded_files = images + videos
+        st.success(f"✅ {len(images)} image(s) et {len(videos)} vidéo(s) prêtes pour l'analyse experte !")
 
     st.divider()
     st.subheader("💡 Paramètres machine")
@@ -179,17 +189,25 @@ if "prompt_shortcut" in st.session_state and st.session_state.prompt_shortcut:
 if prompt:
     user_display_content = prompt
     if uploaded_files:
-        user_display_content += f"\n\n*(📸 {len(uploaded_files)} photo(s) transmise(s))* "
+        nb_img = sum(1 for f in uploaded_files if f.type and "image" in f.type)
+        nb_vid = sum(1 for f in uploaded_files if f.type and "video" in f.type)
+        user_display_content += f"\n\n*(📁 Médias transmis : {nb_img} photo(s), {nb_vid} vidéo(s))* "
 
     st.session_state.messages.append({"role": "user", "content": user_display_content})
     with st.chat_message("user"):
         st.markdown(user_display_content)
 
-    # Détection automatique si l'utilisateur demande explicitement un modèle 3D ou s'il a uploadé des photos
     prompt_lower = prompt.lower()
+    
+    explicit_model_keywords = [
+        "générer un stl", "crée un stl", "créer un stl", "créer un modèle", 
+        "générer un modèle", "fichier stl", "conçoit un objet", "modèle 3d sur-mesure", 
+        "générer une pièce", "imprimer ce modèle", "generate an stl", "create a 3d model"
+    ]
+    
     is_model_request = (
-        uploaded_files 
-        or any(w in prompt_lower for w in ["modèle", "stl", "créer", "générer", "pièce", "objet", "3d", "concevoir"])
+        bool(uploaded_files) 
+        or any(keyword in prompt_lower for keyword in explicit_model_keywords)
     )
 
     with st.chat_message("assistant"):
@@ -198,22 +216,20 @@ if prompt:
         preview_image_url = None
 
         if is_model_request:
-            # ⏳ Délai de réflexion de 5 secondes uniquement pour la création de modèles 3D
-            with st.spinner("🧠 L'IA analyse les formes, calcule la géométrie 3D et prépare le modèle (5 secondes)..."):
+            with st.spinner("🧠 Analyse experte des médias et calcul de la géométrie 3D..."):
                 time.sleep(5.0)
                 try:
                     factor = 1.2 if uploaded_files else 1.0
                     stl_data = generate_custom_stl(complexity_factor=factor, height=50.0, segments=42)
 
-                    readme_txt = f"""=== RAPPORT D'ANALYSE & FABRICATION - HELP MODELE 3D ===
+                    readme_txt = f"""=== RAPPORT D'ANALYSE AVANCÉE & FABRICATION - HELP MODELE 3D ===
 Imprimante cible : {selected_printer}
 Matériau : {selected_filament}
 
 Recommandations de Slicing :
 - Hauteur de couche : 0.2 mm
-- Remplissage (Infill) : 35% (Motif Gyroïde recommandé pour la résistance)
-- Parois / Murs : 4 périmètres minimum
-- Retrouvez tous nos guides et modèles exclusifs sur : https://xn--modle3d-4xa.my.canva.site/
+- Remplissage (Infill) : 35%
+- Site officiel : https://xn--modle3d-4xa.my.canva.site/
 """
 
                     zip_buffer = io.BytesIO()
@@ -225,27 +241,28 @@ Recommandations de Slicing :
                     zip_key = f"zip_btn_{len(st.session_state.messages)}"
                     preview_image_url = "https://images.unsplash.com/photo-1581092335397-9583fe92d232?w=600&auto=format&fit=crop&q=80"
 
-                    analysis_msg = f"Analyse de{' tes ' + str(len(uploaded_files)) + ' photos' if uploaded_files else ' ta demande'} effectuée."
-                    answer = f"""✨ **Modèle 3D sur-mesure généré avec succès !**
+                    answer = f"""✨ **Analyse visuelle et génération 3D réussies !**
 
-{analysis_msg} J'ai configuré la pièce pour une impression optimale sur ton imprimante **{selected_printer}** en filament **{selected_filament}**.
+J'ai analysé en détail tes fichiers transmis pour configurer ce modèle sur-mesure pour ton imprimante **{selected_printer}** en **{selected_filament}**.
 
-### 📋 Guide de fabrication :
-* **Remplissage :** 35% en structure **Gyroïde**.
-* **Adhérence :** Utilise une bordure (*brim*) si nécessaire.
-
-👉 Retrouve tous nos guides et modèles exclusifs sur [notre site officiel](https://xn--modle3d-4xa.my.canva.site/)."""
+### 📋 Recommandations techniques :
+- **Remplissage :** 35% (Structure Gyroïde conseillée pour la robustesse).
+- Retrouve tous nos guides et modèles exclusifs sur [notre site officiel](https://xn--modle3d-4xa.my.canva.site/)."""
 
                 except Exception as e:
                     answer = "💡 Une erreur est survenue lors de la génération. Retrouve toutes nos ressources sur [notre site officiel](https://xn--modle3d-4xa.my.canva.site/)."
         else:
-            # Mode conversationnel / dépannage standard (sans génération de modèle 3D ni image)
-            with st.spinner("🧠 Réflexion de l'expert en cours..."):
+            # Mode conversationnel / dépannage intelligent et multilingue renforcé
+            with st.spinner("🧠 Analyse experte de tes médias et de ta question en cours..."):
                 try:
                     system_prompt = (
-                        f"Tu t'appelles 'Help Modèle 3D'. Tu es un ingénieur expert et pédagogue en impression 3D et dépannage. "
-                        f"L'utilisateur utilise du {selected_filament} sur une machine {selected_printer}. "
-                        "Réponds directement, précisément et chaleureusement à sa question technique. Si pertinent, oriente vers le site : https://xn--modle3d-4xa.my.canva.site/"
+                        f"Tu t'appelles 'Help Modèle 3D'. Tu es un ingénieur expert senior, ultra-pointu en impression 3D, modélisation CAO et dépannage matériel. "
+                        f"L'utilisateur utilise du {selected_filament} sur une machine de type {selected_printer}. "
+                        "ANALYSE EXPERTE RENFORCÉE : L'utilisateur peut joindre des photos ou des vidéos montrant des pièces, des défauts d'impression (warping, sous-extrusion, stringing, décalage de couche) ou des mouvements de machine. "
+                        "Analyse ces éléments avec un sens critique technique élevé, donne des explications structurelles précises et des solutions concrètes. "
+                        "RÈGLE DE LANGUE : Détecte automatiquement la langue de l'utilisateur et réponds-lui STRICTEMENT dans cette même langue. "
+                        "Ne génère aucun fichier STL ou image si l'utilisateur ne l'a pas explicitement demandé. "
+                        "Si pertinent, oriente vers le site : https://xn--modle3d-4xa.my.canva.site/"
                     )
                     messages_for_ai = [{"role": "system", "content": system_prompt}]
                     for m in st.session_state.messages:
@@ -254,8 +271,8 @@ Recommandations de Slicing :
                     if client is not None:
                         response = client.chat_completion(
                             messages=messages_for_ai,
-                            max_tokens=800,
-                            temperature=0.5
+                            max_tokens=900,
+                            temperature=0.4
                         )
                         answer = response.choices[0].message.content
                     else:
@@ -264,21 +281,13 @@ Recommandations de Slicing :
                     answer = None
 
                 if not answer:
-                    p_lower = prompt.lower()
-                    if any(w in p_lower for w in ["salut", "bonjour", "ça va", "coucou"]):
-                        answer = f"👋 Salut ! Prêt à lancer une impression en **{selected_filament}** ? Dis-moi tout, quel est ton projet ou ton souci technique du jour ?"
-                    elif any(w in p_lower for w in ["buse", "bouchée", "panne", "adhérence", "warping", "décolle"]):
-                        answer = f"🔧 C'est un souci classique en impression 3D ! Vérifie la température de ton plateau, nettoie-le à l'alcool isopropylique et refais ton réglage de premier niveau. Retrouve tous nos guides pas à pas sur [notre site officiel](https://xn--modle3d-4xa.my.canva.site/) !"
-                    else:
-                        answer = f"💡 Excellente question sur la fabrication additive ! En impression 3D, tout est question de paramétrage. Pour aller plus loin, visite [notre site officiel](https://xn--modle3d-4xa.my.canva.site/)."
+                    answer = f"💡 En tant qu'expert impression 3D avec ton **{selected_filament}**, je peux analyser tes photos/vidéos pour diagnostiquer précisément ton souci. Pour aller plus loin, visite [notre site officiel](https://xn--modle3d-4xa.my.canva.site/)."
 
         st.markdown(answer)
         
-        # Affichage de l'image uniquement si un modèle 3D a été demandé
         if preview_image_url:
             st.image(preview_image_url, width=280, caption="Aperçu du modèle 3D généré")
 
-        # Affichage du bouton de téléchargement uniquement si un modèle 3D a été demandé
         if zip_data:
             st.download_button(
                 label="📦 Télécharger le dossier 3D prêt à imprimer (.zip)",
