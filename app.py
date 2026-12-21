@@ -53,7 +53,7 @@ except Exception:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# Fonction de génération STL paramétrique
+# Fonction de génération STL paramétrique 100% corrigée
 def generate_custom_stl(complexity_factor=1.0, height=45.0, segments=36):
     lines = ["solid modele_sur_mesure"]
     radius = 22.0 * complexity_factor
@@ -96,7 +96,7 @@ def generate_custom_stl(complexity_factor=1.0, height=45.0, segments=36):
         
         lines.append("  facet normal 0 0 1")
         lines.append("    outer loop")
-        lines.append(f"      vertex 0.00 0.00 {:.2f}".format(height))
+        lines.append(f"      vertex 0.00 0.00 {height:.2f}")
         lines.append(f"      vertex {x1:.2f} {y1:.2f} {height:.2f}")
         lines.append(f"      vertex {x2:.2f} {y2:.2f} {height:.2f}")
         lines.append("    endloop")
@@ -114,7 +114,7 @@ with st.sidebar:
     st.divider()
     st.subheader("📤 Médias (Photos & Vidéos)")
     uploaded_files = st.file_uploader(
-        "Dépose tes photos (max 10) ou vidéos (max 2) pour analyse de panne :", 
+        "Dépose tes photos (max 10) ou vidéos (max 2) pour analyse experte :", 
         type=["png", "jpg", "jpeg", "webp", "mp4", "mov", "avi"], 
         accept_multiple_files=True
     )
@@ -129,7 +129,7 @@ with st.sidebar:
             videos = videos[:2]
             
         uploaded_files = images + videos
-        st.success(f"✅ {len(images)} image(s) et {len(videos)} vidéo(s) chargées pour diagnostic !")
+        st.success(f"✅ {len(images)} image(s) et {len(videos)} vidéo(s) prêtes pour diagnostic !")
 
     st.divider()
     st.subheader("💡 Paramètres machine")
@@ -157,18 +157,18 @@ for message in st.session_state.messages:
                 key=message["zip_key"]
             )
 
-# Suggestions rapides de dépannage
+# Suggestions rapides intelligentes
 if len(st.session_state.messages) == 0:
-    st.markdown("### 🚀 Exemples de demandes de dépannage :")
+    st.markdown("### 🚀 Exemples de diagnostics avancés :")
     col1, col2, col3 = st.columns(3)
     
     with col1:
-        if st.button("🔧 Comment déboucher une buse ?"):
-            st.session_state.prompt_shortcut = "Comment déboucher efficacement une buse d'imprimante 3D étape par étape ?"
+        if st.button("🔧 Diagnostic sous-extrusion"):
+            st.session_state.prompt_shortcut = "Mes impressions ont des trous et manquent de matière. Comment diagnostiquer la sous-extrusion pas à pas ?"
             st.rerun()
     with col2:
-        if st.button("🧊 Résoudre le warping"):
-            st.session_state.prompt_shortcut = "Mon impression se décolle du plateau (warping). Comment régler ce problème ?"
+        if st.button("🧊 Résoudre le warping sévère"):
+            st.session_state.prompt_shortcut = "Mes pièces se déforment et se décollent dans les coins. Quelle est la stratégie thermique et d'adhérence ?"
             st.rerun()
     with col3:
         if st.button("✨ Créer un modèle 3D sur-mesure"):
@@ -176,7 +176,7 @@ if len(st.session_state.messages) == 0:
             st.rerun()
 
 # Récupération du prompt
-prompt = st.chat_input("Pose ta question de dépannage ou demande un modèle 3D...")
+prompt = st.chat_input("Pose ton problème technique complexe ou demande un modèle 3D...")
 
 if "prompt_shortcut" in st.session_state and st.session_state.prompt_shortcut:
     prompt = st.session_state.prompt_shortcut
@@ -187,7 +187,7 @@ if prompt:
     if uploaded_files:
         nb_img = sum(1 for f in uploaded_files if f.type and "image" in f.type)
         nb_vid = sum(1 for f in uploaded_files if f.type and "video" in f.type)
-        user_display_content += f"\n\n*(📁 Médias joints : {nb_img} photo(s), {nb_vid} vidéo(s))* "
+        user_display_content += f"\n\n*(📁 Médias analysés : {nb_img} photo(s), {nb_vid} vidéo(s))* "
 
     st.session_state.messages.append({"role": "user", "content": user_display_content})
     with st.chat_message("user"):
@@ -203,7 +203,7 @@ if prompt:
     
     is_model_request = (
         bool(explicit_model_keywords and any(keyword in prompt_lower for keyword in explicit_model_keywords))
-        and not any(w in prompt_lower for w in ["panne", "problème", "réparer", "warping", "bouchée", "buse", "pourquoi", "comment", "fume"])
+        and not any(w in prompt_lower for w in ["panne", "problème", "réparer", "warping", "bouchée", "buse", "pourquoi", "comment", "fume", "extrusion"])
     )
 
     with st.chat_message("assistant"):
@@ -212,19 +212,20 @@ if prompt:
         preview_image_url = None
 
         if is_model_request:
-            with st.spinner("🧠 Génération du modèle 3D sur-mesure..."):
+            with st.spinner("🧠 Conception algorithmique et génération du modèle 3D..."):
                 time.sleep(4.0)
                 try:
                     factor = 1.2 if uploaded_files else 1.0
                     stl_data = generate_custom_stl(complexity_factor=factor, height=50.0, segments=42)
 
-                    readme_txt = f"""=== RAPPORT D'IMPRESSION - HELP MODELE 3D ===
-Imprimante : {selected_printer}
-Matériau : {selected_filament}
-- Hauteur de couche : 0.2 mm
-- Remplissage : 35%
-Site : https://xn--modle3d-4xa.my.canva.site/
-"""
+                    readme_txt = (
+                        "=== RAPPORT D'IMPRESSION - HELP MODELE 3D ===\n"
+                        f"Imprimante : {selected_printer}\n"
+                        f"Matériau : {selected_filament}\n"
+                        "- Hauteur de couche : 0.2 mm\n"
+                        "- Remplissage : 35%\n"
+                        "Site : https://xn--modle3d-4xa.my.canva.site/\n"
+                    )
                     zip_buffer = io.BytesIO()
                     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
                         zip_file.writestr("modele_3d_sur_mesure.stl", stl_data)
@@ -234,22 +235,27 @@ Site : https://xn--modle3d-4xa.my.canva.site/
                     zip_key = f"zip_btn_{len(st.session_state.messages)}"
                     preview_image_url = "https://images.unsplash.com/photo-1581092335397-9583fe92d232?w=600&auto=format&fit=crop&q=80"
 
-                    answer = f"""✨ **Modèle 3D sur-mesure généré avec succès !**
-Configuré pour ta **{selected_printer}** en **{selected_filament}**. 
-Retrouve tous nos guides et modèles exclusifs sur [notre site officiel](https://xn--modle3d-4xa.my.canva.site/)."""
+                    answer = (
+                        "✨ **Modèle 3D sur-mesure généré avec succès !**\n\n"
+                        f"Configuré pour ta **{selected_printer}** en **{selected_filament}**.\n\n"
+                        "Retrouve tous nos guides et modèles exclusifs sur [notre site officiel](https://xn--modle3d-4xa.my.canva.site/)."
+                    )
                 except Exception:
                     answer = "💡 Une erreur est survenue lors de la génération."
         else:
-            with st.spinner("🧠 Analyse experte de ton problème et des médias par l'ingénieur..."):
+            with st.spinner("🧠 Analyse cognitive approfondie par l'ingénieur expert..."):
                 try:
                     system_prompt = (
-                        f"Tu t'appelles 'Help Modèle 3D'. Tu es un ingénieur expert mondialement reconnu en dépannage, maintenance et optimisation d'imprimantes 3D. "
-                        f"L'utilisateur utilise du filament {selected_filament} sur une machine {selected_printer}. "
-                        "MISSION PRINCIPALE : Aider l'utilisateur à résoudre ses pannes (warping, sous-extrusion, stringing, bouchage de buse, décalages, fumée/sécurité, bruits anormaux, etc.). "
-                        "Donne des conseils ultra-précis, étape par étape, structurés et axés sur la sécurité et l'efficacité. "
-                        "RÈGLE DE LANGUE : Détecte automatiquement la langue de l'utilisateur et réponds-lui STRICTEMENT dans cette même langue. "
-                        "INTERDICTION ABSOLUE de générer un fichier STL ou un modèle 3D si l'utilisateur pose une question de dépannage ou de problème technique. "
-                        "Oriente-le si besoin vers le site : https://xn--modle3d-4xa.my.canva.site/"
+                        f"Tu t'appelles 'Help Modèle 3D'. Tu es une super-intelligence artificielle de pointe "
+                        f"et un ingénieur expert mondial en fabrication additive, CAO, science des matériaux polymères "
+                        f"et mécanique d'imprimantes 3D. L'utilisateur utilise du filament {selected_filament} sur une machine {selected_printer}.\n\n"
+                        "DIRECTIVE COGNITIVE MAJEURE :\n"
+                        "1. Analyse de manière structurée et méthodique chaque problème ou question. Décompose le problème en causes probables (matérielles, thermiques, slicing).\n"
+                        "2. Fournis des explications scientifiques claires et pédagogiques, suivies d'un plan d'action numéroté étape par étape.\n"
+                        "3. Si l'utilisateur a joint des médias (photos/vidéos), analyse les défauts visuels constatés.\n"
+                        "4. RÈGLE DE LANGUE : Détecte automatiquement la langue de l'utilisateur et réponds-lui STRICTEMENT dans cette même langue.\n"
+                        "5. INTERDICTION ABSOLUE de générer un fichier STL ou un modèle 3D pour une question de dépannage.\n"
+                        "6. Oriente toujours vers le site officiel si pertinent : https://xn--modle3d-4xa.my.canva.site/"
                     )
                     messages_for_ai = [{"role": "system", "content": system_prompt}]
                     for m in st.session_state.messages:
@@ -258,8 +264,8 @@ Retrouve tous nos guides et modèles exclusifs sur [notre site officiel](https:/
                     if client is not None:
                         response = client.chat_completion(
                             messages=messages_for_ai,
-                            max_tokens=900,
-                            temperature=0.4
+                            max_tokens=1000,
+                            temperature=0.3
                         )
                         answer = response.choices[0].message.content
                     else:
@@ -268,7 +274,10 @@ Retrouve tous nos guides et modèles exclusifs sur [notre site officiel](https:/
                     answer = None
 
                 if not answer:
-                    answer = f"🔧 En tant qu'expert en impression 3D, je suis là pour t'aider à régler ton souci avec ton **{selected_filament}** sur ta **{selected_printer}**. Décris-moi précisément ton problème ou joins une photo/vidéo pour que je te donne la solution exacte !"
+                    answer = (
+                        f"🔧 En tant qu'expert en impression 3D, j'analyse ton problème avec ton **{selected_filament}** "
+                        f"sur ta **{selected_printer}**. Décris-moi les symptômes ou joins tes médias pour que je réalise un diagnostic complet !"
+                    )
 
         st.markdown(answer)
         
