@@ -53,7 +53,7 @@ except Exception:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# Fonction de génération STL paramétrique
+# Fonction de génération STL paramétrique (correction de la syntaxe f-string ici)
 def generate_custom_stl(complexity_factor=1.0, height=45.0, segments=36):
     lines = ["solid modele_sur_mesure"]
     radius = 22.0 * complexity_factor
@@ -96,7 +96,8 @@ def generate_custom_stl(complexity_factor=1.0, height=45.0, segments=36):
         
         lines.append("  facet normal 0 0 1")
         lines.append("    outer loop")
-        lines.append(f"      vertex 0.00 0.00 {:.2f}".format(height))
+        h_str = f"{height:.2f}"
+        lines.append(f"      vertex 0.00 0.00 {h_str}")
         lines.append(f"      vertex {x1:.2f} {y1:.2f} {height:.2f}")
         lines.append(f"      vertex {x2:.2f} {y2:.2f} {height:.2f}")
         lines.append("    endloop")
