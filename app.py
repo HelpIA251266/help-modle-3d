@@ -29,7 +29,7 @@ if prompt := st.chat_input("Dis-moi bonjour, pose une question ou décris ton pr
             response = "🤖 Ça va toujours à 100% quand il s'agit d'imprimer en 3D ! Et toi, comment se passent tes impressions ?"
         elif any(w in p for w in ["merci", "génial", "top", "super", "cool", "sympa", "adorable"]):
             response = "🥰 Oh, c'est un plaisir ! Je suis là pour ça. N'hésite surtout pas si tu as d'autres questions ou besoin de conseils !"
-        elif any(w in p for w in ["au revoir", "bye", "a+"]:
+        elif any(w in p for w in ["au revoir", "bye", "a+"]):
             response = "👋 À très bientôt ! Bonnes impressions 3D et repasse quand tu veux !"
 
         # 2. Gestion de l'allumage
