@@ -94,11 +94,4 @@ prompt = st.chat_input("Discute avec moi ou pose ta question sur l'impression 3D
 
 if "prompt_shortcut" in st.session_state and st.session_state.prompt_shortcut:
     prompt = st.session_state.prompt_shortcut
-    st.session_state.prompt_shortcut = None  # On nettoie le raccourci après utilisation
-
-if prompt:
-    st.session_state.messages.append({"role": "user", "content": prompt})
-    with st.chat_message("user"):
-        st.markdown(prompt)
-
-    with st.chat_message
+    st.session_state.
