@@ -53,7 +53,7 @@ except Exception:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# Fonction de génération STL paramétrique (100% sécurisée sans bug f-string)
+# Fonction de génération STL paramétrique
 def generate_custom_stl(complexity_factor=1.0, height=45.0, segments=36):
     lines = ["solid modele_sur_mesure"]
     radius = 22.0 * complexity_factor
@@ -219,36 +219,4 @@ if prompt:
                     factor = 1.2 if uploaded_files else 1.0
                     stl_data = generate_custom_stl(complexity_factor=factor, height=50.0, segments=42)
 
-                    readme_txt = f"""=== RAPPORT D'IMPRESSION - HELP MODELE 3D ===
-Imprimante : {selected_printer}
-Matériau : {selected_filament}
-- Hauteur de couche : 0.2 mm
-- Remplissage : 35%
-Site : https://xn--modle3d-4xa.my.canva.site/
-"""
-                    zip_buffer = io.BytesIO()
-                    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
-                        zip_file.writestr("modele_3d_sur_mesure.stl", stl_data)
-                        zip_file.writestr("RAPPORT_ET_CONSIGNES.txt", readme_txt)
-                    
-                    zip_data = zip_buffer.getvalue()
-                    zip_key = f"zip_btn_{len(st.session_state.messages)}"
-                    preview_image_url = "https://images.unsplash.com/photo-1581092335397-9583fe92d232?w=600&auto=format&fit=crop&q=80"
-
-                    answer = f"""✨ **Modèle 3D sur-mesure généré avec succès !**
-Configuré pour ta **{selected_printer}** en **{selected_filament}**. 
-Retrouve tous nos guides et modèles exclusifs sur [notre site officiel](https://xn--modle3d-4xa.my.canva.site/)."""
-                except Exception:
-                    answer = "💡 Une erreur est survenue lors de la génération."
-        else:
-            with st.spinner("🧠 Analyse cognitive approfondie par l'ingénieur expert..."):
-                try:
-                    # PROMPT SYSTÈME COGNITIF AVANCÉ (Super Intelligence d'Assistance 3D)
-                    system_prompt = (
-                        f"Tu t'appelles 'Help Modèle 3D'. Tu es une super-intelligence artificielle de pointe et un ingénieur expert mondial en fabrication additive, CAO, science des matériaux polymères et mécanique d'imprimantes 3D. "
-                        f"L'utilisateur utilise actuellement du filament {selected_filament} sur une machine de type {selected_printer}. "
-                        "DIRECTIVE COGNITIVE MAJEURE : "
-                        "1. Analyse de manière structurée et méthodique chaque problème ou question. Décompose le problème en causes probables (matérielles, thermiques, logicielles/slicing). "
-                        "2. Fournis des explications scientifiques claires mais pédagogiques, suivies d'un plan d'action numéroté étape par étape. "
-                        "3. Si l'utilisateur a joint des médias (photos ou vidéos), intègre une analyse fine des défauts visuels constatés (ex: motifs de sous-extrusion, angles de warping, oscillations de plateau). "
-                        "4. RÈGLE DE LANG
+                    readme_txt = f"""=== RAPPORT D'IMPRESSION - HELP MODELE 3
