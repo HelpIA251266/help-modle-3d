@@ -18,7 +18,7 @@ st.markdown("""
         margin-bottom: 0px;
     }
     .subtitle {
-        color: #55555;
+        color: #555555;
         font-size: 1.1rem;
         margin-bottom: 20px;
     }
@@ -101,23 +101,4 @@ if prompt:
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    with st.chat_message("assistant"):
-        with st.spinner(f"🧠 Analyse technique en cours (Contexte: {selected_filament} / {selected_printer})..."):
-            try:
-                # Instructions système ultra-détaillées pour maximiser l'intelligence de l'IA
-                system_prompt = (
-                    f"Tu t'appelles 'Help Modèle 3D'. Tu es un ingénieur expert, pédagogue, technique et ultra-sympathique spécialisé "
-                    f"dans l'impression 3D FDM/SLA et la conception 3D. L'utilisateur imprime actuellement avec du fil type {selected_filament} "
-                    f"sur une machine de type {selected_printer}. Adapte tes conseils techniques à ce matériel. "
-                    "Analyse précisément la question pour fournir des réponses structurées, claires et axées sur la pratique "
-                    "(températures, vitesses, rétraction, niveaux de plateau, orientation des pièces, choix du slicer comme PrusaSlicer ou Cura). "
-                    "Si la question aborde la création ou l'obtention de modèles, intègre naturellement et intelligemment un lien vers notre site officiel : "
-                    "https://xn--modle3d-4xa.my.canva.site/. "
-                    "Sois toujours direct, conversationnel et évite les banalités."
-                )
-
-                messages_for_ai = [{"role": "system", "content": system_prompt}]
-                for m in st.session_state.messages:
-                    messages_for_ai.append({"role": m["role"], "content": m["content"]})
-
-                # Appel à
+    with st.chat_message
