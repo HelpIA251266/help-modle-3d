@@ -83,7 +83,7 @@ if len(st.session_state.messages) == 0:
         if st.button("🔧 Comment déboucher une buse ?"):
             st.session_state.prompt_shortcut = "Comment déboucher efficacement une buse d'imprimante 3D étape par étape ?"
     with col2:
-        if st.button("🧊 Résoudre le warping (décollement)") :
+        if st.button("🧊 Résoudre le warping (décollement)"):
             st.session_state.prompt_shortcut = "Mon impression se décolle du plateau (warping). Comment régler ce problème ?"
     with col3:
         if st.button("💻 Quel logiciel de CAO choisir ?"):
@@ -92,6 +92,4 @@ if len(st.session_state.messages) == 0:
 # Récupération du prompt (soit via le chat input, soit via un bouton raccourci)
 prompt = st.chat_input("Discute avec moi ou pose ta question sur l'impression 3D...")
 
-if "prompt_shortcut" in st.session_state and st.session_state.prompt_shortcut:
-    prompt = st.session_state.prompt_shortcut
-    st.session_state.
+if "prompt_shortcut
