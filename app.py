@@ -120,7 +120,22 @@ if prompt:
                 for m in st.session_state.messages:
                     messages_for_ai.append({"role": m["role"], "content": m["content"]})
 
+                # Appel API sécurisé avec parenthèses parfaitement fermées
                 response = client.chat_completion(
                     messages=messages_for_ai,
                     max_tokens=800,
-                    temperature=0
+                    temperature=0.5
+                )
+                answer = response.choices[0].message.content
+
+            except Exception as e:
+                p_lower = prompt.lower()
+                if any(w in p_lower for w in ["salut", "bonjour", "ça va", "coucou"]):
+                    answer = "👋 Salut ! Prêt à lancer une impression ? Dis-moi tout, quel est ton projet ou ton souci technique du jour ?"
+                elif any(w in p_lower for w in ["buse", "bouchée", "panne", "adhérence", "warping", "décolle"]):
+                    answer = "🔧 C'est un souci classique en impression 3D ! Commence par vérifier la température de ton plateau, nettoie-le à l'alcool isopropylique et refais ton réglage de premier niveau (bed leveling). Retrouve tous nos guides pas à pas sur [notre site officiel](https://xn--modle3d-4xa.my.canva.site/) !"
+                else:
+                    answer = "💡 Excellente question sur la fabrication additive ! En impression 3D, tout est question de paramétrage. Pour aller plus loin, je t'invite à consulter [notre site officiel](https://xn--modle3d-4xa.my.canva.site/) pour découvrir nos ressources !"
+
+        st.markdown(answer)
+        st.session_state.messages.append({"role": "assistant", "content": answer})
