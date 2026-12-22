@@ -12,55 +12,48 @@ st.set_page_config(
     layout="wide"
 )
 
-# Design System CSS Harmonieux & Épuré (Inspiré de l'UI moderne)
+# Design System CSS avec contrastes stricts et lisibilité garantie
 st.markdown("""
 <style>
-    /* Import Google Fonts pour une typographie irréprochable */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
     html, body, [class*="css"] {
         font-family: 'Inter', sans-serif;
     }
 
-    /* En-tête principal épuré */
-    .hero-container {
-        padding: 1.5rem 0rem 1rem 0rem;
-        border-bottom: 1px solid #EAEAEA;
-        margin-bottom: 2rem;
-    }
+    /* Titres et textes avec un contraste élevé et net */
     .main-title {
         font-size: 2.2rem;
-        color: #111827;
+        color: #1F2937 !important;
         font-weight: 700;
         letter-spacing: -0.025em;
         margin-bottom: 0.2rem;
     }
     .subtitle {
-        color: #4B5563;
+        color: #4B5563 !important;
         font-size: 1.05rem;
         font-weight: 400;
     }
 
-    /* Boutons stylisés modernes */
+    /* Boutons stylisés élégants et lisibles */
     .stButton>button {
         border-radius: 8px;
-        border: 1px solid #D1D5DB;
-        color: #374151;
+        border: 1px solid #9CA3AF;
+        color: #1F2937 !important;
         background-color: #FFFFFF;
-        font-weight: 500;
+        font-weight: 600;
         font-size: 0.95rem;
         padding: 0.5rem 1rem;
         transition: all 0.2s ease-in-out;
         box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     }
     .stButton>button:hover {
-        background-color: #F9FAFB;
+        background-color: #FEF2F2;
         border-color: #FF4B4B;
-        color: #FF4B4B;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        color: #FF4B4B !important;
     }
 
-    /* Style des onglets (Tabs) harmonieux */
+    /* Style des onglets */
     .stTabs [data-baseweb="tab-list"] {
         gap: 8px;
         border-bottom: 1px solid #E5E7EB;
@@ -69,26 +62,19 @@ st.markdown("""
     .stTabs [data-baseweb="tab"] {
         height: 40px;
         border-radius: 6px;
-        color: #4B5563;
-        font-weight: 500;
+        color: #374151 !important;
+        font-weight: 600;
     }
     .stTabs [aria-selected="true"] {
         background-color: #FEF2F2 !important;
         color: #FF4B4B !important;
     }
-
-    /* Barre latérale sophistiquée */
-    [data-testid="stSidebar"] {
-        background-color: #FAFAFA;
-        border-right: 1px solid #EE0E0E0;
-        padding-top: 1rem;
-    }
 </style>
 """, unsafe_allow_html=True)
 
-# En-tête visuel harmonieux
+# En-tête visuel
 st.markdown("""
-<div class="hero-container">
+<div>
     <p class="main-title">🖨️ Help Modèle 3D</p>
     <p class="subtitle">Votre assistant intelligent et studio de CAO paramétrique pour l'impression 3D.</p>
 </div>
@@ -155,7 +141,7 @@ def generate_stl(shape_type="Support Technique", scale=1.0, height=50.0, segment
     lines.append(f"endsolid {shape_type.lower().replace(' ', '_')}")
     return "\n".join(lines).encode('utf-8')
 
-# Barre latérale (Sidebar) épurée
+# Barre latérale (Sidebar)
 with st.sidebar:
     st.image("https://img.icons8.com/color/96/3d-printer.png", width=65)
     st.markdown("### Paramètres & Outils")
@@ -270,7 +256,7 @@ with tab_chat:
                         )
                         zip_buffer = io.BytesIO()
                         with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-                            zf.writestr("modele_sur_mesure.stl", stl_data)
+                            zf.writestr("modele_3d_sur_mesure.stl", stl_data)
                             zf.writestr("RAPPORT_TECHNIQUE.txt", report_txt)
                         
                         zip_data = zip_buffer.getvalue()
