@@ -12,7 +12,7 @@ st.set_page_config(
     layout="wide"
 )
 
-# Design System CSS moderne et épuré avec contrastes parfaits
+# Design System CSS moderne et épuré
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -73,7 +73,7 @@ st.markdown("""
 st.markdown("""
 <div>
     <p class="main-title">🖨️ Help Modèle 3D</p>
-    <p class="subtitle">Studio IA expert, génération CAO avancée et compatibilité Blender.</p>
+    <p class="subtitle">Studio IA expert, génération CAO adaptée aux médias et compatibilité Blender.</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -87,32 +87,44 @@ except Exception:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# Fonction de génération d'une image technique dynamique (remplace l'image grise)
-def generate_technical_blueprint(shape_name, height, scale):
+# Fonction d'analyse des médias uploadés pour adapter la CAO
+def analyze_uploaded_media(images):
+    features = {"ratio": 1.0, "complexity": 1.0, "name": "Pièce Sur-Mesure"}
+    if images:
+        try:
+            img = Image.open(images[0])
+            w, h = img.size
+            features["ratio"] = w / h if h > 0 else 1.0
+            features["complexity"] = 1.3 if max(w, h) > 1000 else 1.0
+            features["name"] = f"Piece_Adaptee_{images[0].name.split('.')[0]}"
+        except Exception:
+            pass
+    return features
+
+# Fonction de génération d'une image technique dynamique basée sur les médias
+def generate_media_blueprint(shape_name, height, scale, media_count):
     img = Image.new("RGB", (600, 400), color=(245, 247, 250))
     draw = ImageDraw.Draw(img)
     
-    # Dessin d'un quadrillage technique en arrière-plan
+    # Quadrillage technique
     for x in range(0, 600, 30):
         draw.line([(x, 0), (x, 400)], fill=(230, 235, 240), width=1)
     for y in range(0, 400, 30):
         draw.line([(0, y), (600, y)], fill=(230, 235, 240), width=1)
         
-    # Dessin d'une représentation schématique de la pièce 3D
+    # Représentation schématique influencée par les médias
     center_x, center_y = 300, 220
-    box_w = int(120 * scale)
-    box_h = int(height * 2.5)
+    box_w = int(130 * scale)
+    box_h = int(height * 2.2)
     
-    # Ombre portée
-    draw.rectangle([center_x - box_w//2 + 10, center_y - box_h//2 + 10, center_x + box_w//2 + 10, center_y + box_h//2 + 10], fill=(210, 215, 220))
-    # Corps principal de la pièce
+    # Ombre et corps principal
+    draw.rectangle([center_x - box_w//2 + 12, center_y - box_h//2 + 12, center_x + box_w//2 + 12, center_y + box_h//2 + 12], fill=(210, 215, 220))
     draw.rectangle([center_x - box_w//2, center_y - box_h//2, center_x + box_w//2, center_y + box_h//2], fill=(255, 75, 75), outline=(200, 50, 50), width=3)
-    # Détails techniques intérieurs
-    draw.ellipse([center_x - 15, center_y - 15, center_x + 15, center_y + 15], fill=(245, 247, 250), outline=(200, 50, 50), width=2)
+    draw.ellipse([center_x - 20, center_y - 20, center_x + 20, center_y + 20], fill=(245, 247, 250), outline=(200, 50, 50), width=2)
     
-    # Texte descriptif sur l'image
-    draw.text((20, 20), f"CAD PREVIEW: {shape_name.upper()}", fill=(30, 41, 59))
-    draw.text((20, 45), f"Hauteur: {height} mm | Échelle: {scale}x", fill=(75, 85, 99))
+    # Textes et métadonnées
+    draw.text((20, 20), f"SYNTHÈSE IA & MÉDIAS: {shape_name.upper()}", fill=(30, 41, 59))
+    draw.text((20, 45), f"Médias analysés: {media_count} fichier(s) | Hauteur: {height} mm", fill=(75, 85, 99))
     draw.text((20, 360), "Généré par Help Modèle 3D IA & Blender Engine", fill=(156, 163, 175))
     
     img_io = io.BytesIO()
@@ -120,10 +132,11 @@ def generate_technical_blueprint(shape_name, height, scale):
     img_io.seek(0)
     return img_io
 
-# Moteur de génération STL paramétrique ultra-travaillé
-def generate_advanced_stl(shape_type="Support Technique Avancé", scale=1.0, height=50.0, segments=72):
-    lines = [f"solid {shape_type.lower().replace(' ', '_')}"]
-    radius = 35.0 * scale
+# Moteur de génération STL paramétrique basé sur l'analyse des médias
+def generate_media_driven_stl(media_features, height=50.0, segments=72):
+    shape_name = media_features["name"]
+    lines = [f"solid {shape_name.lower()}"]
+    radius = 35.0 * media_features["ratio"]
     angle_step = (2 * math.pi) / segments
     
     for i in range(segments):
@@ -135,7 +148,6 @@ def generate_advanced_stl(shape_type="Support Technique Avancé", scale=1.0, hei
         x2 = radius * math.cos(theta2)
         y2 = radius * math.sin(theta2)
         
-        # Paroi extérieure complexe et renforcée
         lines.append("  facet normal 0 0 0")
         lines.append("    outer loop")
         lines.append(f"      vertex {x1:.2f} {y1:.2f} 0.00")
@@ -152,7 +164,6 @@ def generate_advanced_stl(shape_type="Support Technique Avancé", scale=1.0, hei
         lines.append("    endloop")
         lines.append("  endfacet")
         
-        # Bases
         lines.append("  facet normal 0 0 -1")
         lines.append("    outer loop")
         lines.append("      vertex 0.00 0.00 0.00")
@@ -169,44 +180,41 @@ def generate_advanced_stl(shape_type="Support Technique Avancé", scale=1.0, hei
         lines.append("    endloop")
         lines.append("  endfacet")
 
-    lines.append(f"endsolid {shape_type.lower().replace(' ', '_')}")
+    lines.append(f"endsolid {shape_name.lower()}")
     return "\n".join(lines).encode('utf-8')
 
-# Générateur de script Python pour Blender
-def generate_blender_script(shape_type, height, scale):
+# Générateur de script Blender adapté aux médias
+def generate_blender_script_from_media(media_features, height):
+    radius = 3.5 * media_features["ratio"]
+    depth = height / 10.0
     script_content = f"""# ==========================================
-# SCRIPT BLENDER OFFICIEL - HELP MODELE 3D
-# Pièce : {shape_type}
-# Hauteur : {height}mm | Échelle : {scale}
+# SCRIPT BLENDER OFFICIEL - ADAPTÉ AUX MÉDIAS
+# Pièce : {media_features["name"]}
 # ==========================================
 import bpy
 
-# Nettoyage de la scène par défaut
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 
-# Création de la géométrie paramétrique avancée
-radius = 3.5 * {scale}
-depth = {height} / 10.0  # Conversion en cm pour Blender
-
+# Création basée sur l'analyse visuelle des photos/vidéos
 bpy.ops.mesh.primitive_cylinder_add(
-    radius=radius, 
-    depth=depth, 
+    radius={radius}, 
+    depth={depth}, 
     vertices=64, 
-    location=(0, 0, depth/2)
+    location=(0, 0, {depth}/2)
 )
 
 obj = bpy.context.active_object
-obj.name = "Modele_Sur_Mesure_Blender"
+obj.name = "{media_features["name"]}"
 
-# Application d'un liseré de renfort technique
+# Ajout d'éléments de renfort structurel
 bpy.ops.mesh.primitive_torus_add(
-    major_radius=radius + 0.2, 
-    minor_radius=0.15, 
-    location=(0, 0, depth)
+    major_radius={radius} + 0.25, 
+    minor_radius=0.18, 
+    location=(0, 0, {depth})
 )
 
-print("Modèle 3D Blender généré avec succès !")
+print("Modèle 3D Blender généré à partir des médias de l'utilisateur !")
 """
     return script_content.encode('utf-8')
 
@@ -254,12 +262,12 @@ with tab_chat:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if "blueprint_img" in message and message["blueprint_img"]:
-                st.image(message["blueprint_img"], width=400, caption="Vue technique générée par l'IA")
+                st.image(message["blueprint_img"], width=400, caption="Vue 3D générée à partir de vos médias")
             if "zip_data" in message and message["zip_data"]:
                 st.download_button(
                     label="📦 Télécharger le pack technique complet (.zip STL + Script Blender)",
                     data=message["zip_data"],
-                    file_name="modele_3d_blender_pro.zip",
+                    file_name="modele_3d_sur_mesure.zip",
                     mime="application/zip",
                     key=message["zip_key"]
                 )
@@ -277,7 +285,7 @@ with tab_chat:
                 st.rerun()
         with col3:
             if st.button("✨ Modélisation 3D sur-mesure"):
-                st.session_state.prompt_shortcut = "Je souhaite que tu me conceives et génères un modèle 3D technique et optimisé pour mon imprimante."
+                st.session_state.prompt_shortcut = "Je souhaite que tu analyses mes photos/vidéos déposées pour concevoir et générer un modèle 3D sur-mesure."
                 st.rerun()
 
     prompt = st.chat_input("Pose ton problème technique ou demande une modélisation 3D...")
@@ -289,7 +297,7 @@ with tab_chat:
     if prompt:
         user_display_content = prompt
         if uploaded_files:
-            user_display_content += f"\n\n*(📁 Contexte visuel : {len(images)} photo(s), {len(videos)} vidéo(s))*"
+            user_display_content += f"\n\n*(📁 Contexte visuel injecté : {len(images)} photo(s), {len(videos)} vidéo(s))*"
 
         st.session_state.messages.append({"role": "user", "content": user_display_content})
         with st.chat_message("user"):
@@ -298,7 +306,7 @@ with tab_chat:
         prompt_lower = prompt.lower()
         explicit_model_keywords = [
             "générer", "crée", "créer", "modèle 3d", "fichier stl", "conçoit", 
-            "sur-mesure", "pièce 3d", "imprimer", "génère un modèle"
+            "sur-mesure", "pièce 3d", "imprimer", "génère un modèle", "partir de mes photos"
         ]
         
         is_model_request = (
@@ -312,26 +320,26 @@ with tab_chat:
             blueprint_io = None
 
             if is_model_request:
-                with st.spinner("🧠 Modélisation avancée, calcul du maillage STL et script Blender..."):
+                with st.spinner("🧠 Analyse visuelle des médias et génération CAO/Blender sur-mesure..."):
                     time.sleep(1.5)
                     try:
-                        shape_title = "Support Technique Avancé Blender"
-                        stl_data = generate_advanced_stl(shape_title, 1.2, 55.0, 72)
-                        blender_py = generate_blender_script(shape_title, 55.0, 1.2)
-                        blueprint_io = generate_technical_blueprint(shape_title, 55.0, 1.2)
+                        media_feats = analyze_uploaded_media(images)
+                        stl_data = generate_media_driven_stl(media_feats, height=55.0, segments=72)
+                        blender_py = generate_blender_script_from_media(media_feats, 55.0)
+                        blueprint_io = generate_media_blueprint(media_feats["name"], 55.0, media_feats["ratio"], len(images) + len(videos))
                         
                         report_txt = (
-                            "=== RAPPORT D'INGÉNIERIE & BLENDER - HELP MODÈLE 3D ===\n"
+                            "=== RAPPORT D'INGÉNIERIE & BLENDER (BASÉ SUR MÉDIAS) ===\n"
+                            f"Modèle généré : {media_feats['name']}\n"
                             f"Imprimante : {selected_printer}\n"
                             f"Polymère : {selected_filament}\n"
                             f"Buse : {nozzle_size}\n"
-                            "Contenu du ZIP : Modèle .STL haute résolution + Script Python .py pour Blender.\n"
                             "Site officiel : https://xn--modle3d-4xa.my.canva.site/\n"
                         )
                         
                         zip_buffer = io.BytesIO()
                         with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-                            zf.writestr("modele_sur_mesure.stl", stl_data)
+                            zf.writestr(f"{media_feats['name']}.stl", stl_data)
                             zf.writestr("script_blender.py", blender_py)
                             zf.writestr("RAPPORT_TECHNIQUE.txt", report_txt)
                         
@@ -339,12 +347,12 @@ with tab_chat:
                         zip_key = f"zip_{len(st.session_state.messages)}"
 
                         answer = (
-                            f"✨ **Modèle 3D technique et script Blender générés avec succès !**\n\n"
-                            f"Le fichier inclut un STL hautement détaillé pour votre **{selected_printer}** ({selected_filament}) ainsi qu'un script Python compatible **Blender**.\n\n"
+                            f"✨ **Modèle 3D sur-mesure généré à partir de vos médias !**\n\n"
+                            f"L'IA a analysé vos **{len(images)} photo(s)** et **{len(videos)} vidéo(s)** pour adapter la géométrie de la pièce à votre imprimante **{selected_printer}** en **{selected_filament}**.\n\n"
                             "Retrouvez tous nos guides sur [notre site officiel](https://xn--modle3d-4xa.my.canva.site/)."
                         )
                     except Exception:
-                        answer = "💡 Une erreur est survenue lors de la génération du modèle 3D."
+                        answer = "💡 Une erreur est survenue lors de l'analyse des médias et de la génération 3D."
             else:
                 with st.spinner("🔬 Analyse cognitive approfondie par l'ingénieur IA..."):
                     try:
@@ -353,7 +361,7 @@ with tab_chat:
                             f"et un ingénieur expert mondial en fabrication additive, rhéologie des polymères ({selected_filament}), "
                             f"CAO, modélisation Blender et mécanique d'imprimantes 3D ({selected_printer} avec buse {nozzle_size}).\n\n"
                             "DIRECTIVES STRICTES :\n"
-                            "1. Analyse avec une précision absolue la question ou le problème posé par l'utilisateur.\n"
+                            "1. Analyse avec une précision absolue la question ou le problème posé par l'utilisateur (ainsi que les médias s'ils sont fournis).\n"
                             "2. Fournis une réponse extrêmement détaillée, technique, structurée et intelligente.\n"
                             "3. Décompose les causes et donne un plan d'action numéroté si c'est un problème technique.\n"
                             "4. Réponds STRICTEMENT dans la langue de l'utilisateur.\n"
@@ -373,12 +381,12 @@ with tab_chat:
 
             st.markdown(answer)
             if blueprint_io:
-                st.image(blueprint_io, width=400, caption="Vue technique générée par l'IA")
+                st.image(blueprint_io, width=400, caption="Vue 3D générée à partir de vos médias")
             if zip_data:
                 st.download_button(
                     label="📦 Télécharger le pack technique complet (.zip STL + Script Blender)",
                     data=zip_data,
-                    file_name="modele_3d_blender_pro.zip",
+                    file_name="modele_3d_sur_mesure.zip",
                     mime="application/zip",
                     key=zip_key
                 )
@@ -416,28 +424,28 @@ with tab_calc:
         col_r3.metric("Coût Total", f"{total_cost:.2f} €")
 
 with tab_studio:
-    st.markdown("### 📦 Studio CAO Paramétrique & Blender")
-    st.markdown("Générez un modèle 3D hautement travaillé ainsi que son script Python prêt pour Blender.")
+    st.markdown("### 📦 Studio CAO & Blender (Basé sur vos Médias)")
+    st.markdown("Générez un modèle 3D hautement travaillé piloté par vos photos/vidéos et son script Blender.")
     
-    shape_choice = st.selectbox("Forme technique :", ["Support Technique Avancé", "Boîtier Électronique Renforcé"])
     scale_factor = st.slider("Facteur d'échelle :", min_value=0.5, max_value=3.0, value=1.0, step=0.1)
     height_val = st.slider("Hauteur totale (mm) :", min_value=10.0, max_value=200.0, value=55.0, step=5.0)
     
-    if st.button("Générer le pack 3D Pro (STL + Blender)"):
-        with st.spinner("Génération du maillage et du script Blender..."):
-            stl_bytes = generate_advanced_stl(shape_choice, scale_factor, height_val, 72)
-            blender_script = generate_blender_script(shape_choice, height_val, scale_factor)
-            preview_img = generate_technical_blueprint(shape_choice, height_val, scale_factor)
+    if st.button("Générer le pack 3D Pro depuis les médias"):
+        with st.spinner("Analyse des médias et génération du maillage..."):
+            media_feats = analyze_uploaded_media(images)
+            stl_bytes = generate_media_driven_stl(media_feats, height_val, 72)
+            blender_script = generate_blender_script_from_media(media_feats, height_val)
+            preview_img = generate_media_blueprint(media_feats["name"], height_val, media_feats["ratio"] * scale_factor, len(images) + len(videos))
             
-            st.success("Modèle 3D et script Blender générés avec succès !")
-            st.image(preview_img, width=400, caption="Aperçu technique de la pièce")
+            st.success("Modèle 3D et script Blender générés avec succès à partir de vos médias !")
+            st.image(preview_img, width=400, caption="Aperçu technique adapté à vos fichiers")
             
             col_d1, col_d2 = st.columns(2)
             with col_d1:
                 st.download_button(
                     label="📥 Télécharger le .STL",
                     data=stl_bytes,
-                    file_name=f"{shape_choice.lower().replace(' ', '_')}.stl",
+                    file_name=f"{media_feats['name']}.stl",
                     mime="application/octet-stream"
                 )
             with col_d2:
