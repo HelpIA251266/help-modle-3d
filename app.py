@@ -7,67 +7,92 @@ from PIL import Image
 
 # Configuration de la page
 st.set_page_config(
-    page_title="Help Modèle 3D - Studio Expert & IA", 
+    page_title="Help Modèle 3D | Studio & Expert IA", 
     page_icon="🖨️", 
     layout="wide"
 )
 
-# Style CSS personnalisé inspiré du design de ton site Canva
+# Design System CSS Harmonieux & Épuré (Inspiré de l'UI moderne)
 st.markdown("""
 <style>
-    /* Style global et typographie */
+    /* Import Google Fonts pour une typographie irréprochable */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* En-tête principal épuré */
+    .hero-container {
+        padding: 1.5rem 0rem 1rem 0rem;
+        border-bottom: 1px solid #EAEAEA;
+        margin-bottom: 2rem;
+    }
     .main-title {
-        font-size: 2.5rem;
-        color: #1E1E1E;
-        font-weight: 800;
-        letter-spacing: -0.5px;
-        margin-bottom: 0px;
+        font-size: 2.2rem;
+        color: #111827;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        margin-bottom: 0.2rem;
     }
     .subtitle {
-        color: #666666;
-        font-size: 1.15rem;
-        margin-bottom: 25px;
+        color: #4B5563;
+        font-size: 1.05rem;
         font-weight: 400;
     }
-    
-    /* Boutons stylisés élégants */
+
+    /* Boutons stylisés modernes */
     .stButton>button {
-        border-radius: 10px;
-        border: 2px solid #FF4B4B;
-        color: #FF4B4B;
+        border-radius: 8px;
+        border: 1px solid #D1D5DB;
+        color: #374151;
         background-color: #FFFFFF;
-        font-weight: 600;
+        font-weight: 500;
+        font-size: 0.95rem;
         padding: 0.5rem 1rem;
-        transition: all 0.3s ease;
+        transition: all 0.2s ease-in-out;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     }
     .stButton>button:hover {
-        background-color: #FF4B4B;
-        color: #FFFFFF;
+        background-color: #F9FAFB;
         border-color: #FF4B4B;
-        box-shadow: 0 4px 12px rgba(255, 75, 75, 0.2);
+        color: #FF4B4B;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
     }
-    
-    /* Cartes métriques et conteneurs */
-    .metric-card {
-        background-color: #FAFAFA;
-        padding: 20px;
-        border-radius: 12px;
-        border: 1px solid #EAEAEA;
-        border-left: 5px solid #FF4B4B;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+
+    /* Style des onglets (Tabs) harmonieux */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 8px;
+        border-bottom: 1px solid #E5E7EB;
+        padding-bottom: 0.5rem;
     }
-    
-    /* Personnalisation de la barre latérale */
+    .stTabs [data-baseweb="tab"] {
+        height: 40px;
+        border-radius: 6px;
+        color: #4B5563;
+        font-weight: 500;
+    }
+    .stTabs [aria-selected="true"] {
+        background-color: #FEF2F2 !important;
+        color: #FF4B4B !important;
+    }
+
+    /* Barre latérale sophistiquée */
     [data-testid="stSidebar"] {
-        background-color: #F8F9FA;
-        border-right: 1px solid #E5E5E5;
+        background-color: #FAFAFA;
+        border-right: 1px solid #EE0E0E0;
+        padding-top: 1rem;
     }
 </style>
 """, unsafe_allow_html=True)
 
-# En-tête de l'application
-st.markdown('<p class="main-title">🖨️ Help Modèle 3D - Studio Expert & IA</p>', unsafe_allow_html=True)
-st.markdown('<p class="subtitle">Votre assistant intelligent dédié au diagnostic d\'impression 3D, à l\'analyse visuelle et à la CAO paramétrique sur-mesure.</p>', unsafe_allow_html=True)
+# En-tête visuel harmonieux
+st.markdown("""
+<div class="hero-container">
+    <p class="main-title">🖨️ Help Modèle 3D</p>
+    <p class="subtitle">Votre assistant intelligent et studio de CAO paramétrique pour l'impression 3D.</p>
+</div>
+""", unsafe_allow_html=True)
 
 # Initialisation de l'API Hugging Face
 try:
@@ -95,7 +120,6 @@ def generate_stl(shape_type="Support Technique", scale=1.0, height=50.0, segment
         x2 = radius * math.cos(theta2)
         y2 = radius * math.sin(theta2)
         
-        # Paroi extérieure
         lines.append("  facet normal 0 0 0")
         lines.append("    outer loop")
         lines.append(f"      vertex {x1:.2f} {y1:.2f} 0.00")
@@ -112,7 +136,6 @@ def generate_stl(shape_type="Support Technique", scale=1.0, height=50.0, segment
         lines.append("    endloop")
         lines.append("  endfacet")
         
-        # Bases
         lines.append("  facet normal 0 0 -1")
         lines.append("    outer loop")
         lines.append("      vertex 0.00 0.00 0.00")
@@ -132,16 +155,16 @@ def generate_stl(shape_type="Support Technique", scale=1.0, height=50.0, segment
     lines.append(f"endsolid {shape_type.lower().replace(' ', '_')}")
     return "\n".join(lines).encode('utf-8')
 
-# Barre latérale (Sidebar) élégante
+# Barre latérale (Sidebar) épurée
 with st.sidebar:
-    st.image("https://img.icons8.com/color/96/3d-printer.png", width=75)
-    st.header("Navigation & Outils")
-    st.markdown("[🌐 Accéder au site officiel](https://xn--modle3d-4xa.my.canva.site/)")
+    st.image("https://img.icons8.com/color/96/3d-printer.png", width=65)
+    st.markdown("### Paramètres & Outils")
+    st.markdown("[🌐 Visiter le site officiel](https://xn--modle3d-4xa.my.canva.site/)")
     
     st.divider()
-    st.subheader("📤 Vision & Médias")
+    st.markdown("#### 📤 Médias & Vision")
     uploaded_files = st.file_uploader(
-        "Dépose photos (défauts) ou vidéos :", 
+        "Photos de pièces ou vidéos :", 
         type=["png", "jpg", "jpeg", "webp", "mp4", "mov", "avi"], 
         accept_multiple_files=True
     )
@@ -150,10 +173,10 @@ with st.sidebar:
     if uploaded_files:
         images = [f for f in uploaded_files if f.type and "image" in f.type]
         videos = [f for f in uploaded_files if f.type and "video" in f.type]
-        st.success(f"🔍 {len(images)} image(s), {len(videos)} vidéo(s) prises en compte.")
+        st.success(f"✅ {len(images)} photo(s), {len(videos)} vidéo(s) chargées.")
 
     st.divider()
-    st.subheader("⚙️ Configuration Machine")
+    st.markdown("#### ⚙️ Machine")
     selected_filament = st.selectbox(
         "Polymère :",
         ["PLA", "ABS / ASA", "PETG", "TPU (Flexible 95A)", "Nylon / PA-CF", "Résine (SLA)"]
@@ -162,9 +185,9 @@ with st.sidebar:
         "Imprimante :",
         ["Cartésienne (ex: Ender 3 / Prusa)", "CoreXY (ex: Bambu Lab / Voron)", "Résine (SLA)"]
     )
-    nozzle_size = st.selectbox("Diamètre buse :", ["0.2 mm", "0.4 mm (Standard)", "0.6 mm", "0.8 mm"])
+    nozzle_size = st.selectbox("Buse :", ["0.2 mm", "0.4 mm (Standard)", "0.6 mm", "0.8 mm"])
 
-# Onglets principaux aux standards professionnels
+# Onglets principaux
 tab_chat, tab_calc, tab_studio = st.tabs([
     "💬 Assistant IA & Diagnostic", 
     "🧮 Calculateur de Débit & Coûts", 
@@ -187,7 +210,7 @@ with tab_chat:
                 )
 
     if len(st.session_state.messages) == 0:
-        st.markdown("### 🚀 Suggestions d'expert :")
+        st.markdown("##### 🚀 Exemples de requêtes rapides :")
         col1, col2, col3 = st.columns(3)
         with col1:
             if st.button("🔧 Diagnostic sous-extrusion"):
@@ -235,7 +258,7 @@ with tab_chat:
 
             if is_model_request:
                 with st.spinner("🧠 Modélisation algorithmique et génération du STL..."):
-                    time.sleep(2.0)
+                    time.sleep(1.5)
                     try:
                         stl_data = generate_stl("Support Technique", 1.2, 50.0, 64)
                         report_txt = (
@@ -308,7 +331,7 @@ with tab_chat:
             })
 
 with tab_calc:
-    st.subheader("🧮 Calculateur de Débit Volumétrique & Coûts")
+    st.markdown("### 🧮 Calculateur de Débit Volumétrique & Coûts")
     col_c1, col_c2 = st.columns(2)
     with col_c1:
         layer_h = st.number_input("Hauteur de couche (mm) :", min_value=0.08, max_value=0.6, value=0.2, step=0.02)
@@ -325,14 +348,14 @@ with tab_calc:
         energy_cost = (120 / 1000.0) * print_hours * 0.25
         total_cost = material_cost + energy_cost
         
-        st.markdown("### 📊 Résultats :")
+        st.markdown("#### 📊 Résultats :")
         col_r1, col_r2, col_r3 = st.columns(3)
         col_r1.metric("Débit Volumétrique", f"{vol_flow:.2f} mm³/s", delta="Optimal < 15")
         col_r2.metric("Coût Matière", f"{material_cost:.2f} €")
         col_r3.metric("Coût Total", f"{total_cost:.2f} €")
 
 with tab_studio:
-    st.subheader("📦 Studio CAO Paramétrique")
+    st.markdown("### 📦 Studio CAO Paramétrique")
     shape_choice = st.selectbox("Forme technique :", ["Support Technique", "Boîtier Électronique"])
     scale_factor = st.slider("Facteur d'échelle :", min_value=0.5, max_value=3.0, value=1.0, step=0.1)
     height_val = st.slider("Hauteur totale (mm) :", min_value=10.0, max_value=200.0, value=50.0, step=5.0)
