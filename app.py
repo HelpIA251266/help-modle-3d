@@ -3,6 +3,7 @@ import io
 import zipfile
 import math
 import time
+import base64
 from PIL import Image, ImageOps, ImageDraw
 
 # Configuration de la page
@@ -105,21 +106,23 @@ def extract_image_profile(image_file):
     except Exception:
         return {"brightness_factor": 0.5, "contrast_peaks": [1.0]*9, "name": "modele_defaut"}
 
-# Génération d'une image visuelle claire et nette du modèle 3D basé sur la photo source
-def generate_visual_preview(image_file, height):
+# Génération d'une image visuelle claire convertie en base64 pour affichage garanti
+def generate_visual_preview_base64(image_file, height):
     try:
         base_img = Image.open(image_file).convert("RGB")
         base_img = ImageOps.fit(base_img, (500, 350), Image.Resampling.LANCZOS)
         
-        # Ajout d'une mise en valeur visuelle propre
         draw = ImageDraw.Draw(base_img)
         draw.rectangle([10, 10, 490, 340], outline=(255, 75, 75), width=3)
         draw.text((20, 20), f"MODELE 3D ACTIF (Hauteur: {height}mm)", fill=(255, 255, 255))
         
         img_io = io.BytesIO()
-        base_img.save(img_io, 'PNG')
+        base_img.save(img_io, format='PNG')
         img_io.seek(0)
-        return img_io
+        
+        # Encodage Base64 pour un affichage HTML/Streamlit infaillible
+        encoded = base64.b64encode(img_io.getvalue()).decode()
+        return f"data:image/png;base64,{encoded}"
     except Exception:
         return None
 
@@ -232,12 +235,11 @@ tab_chat, tab_calc, tab_studio = st.tabs([
 ])
 
 with tab_chat:
-    # Affichage persistant de l'historique avec les images des modèles 3D
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
-            if "preview_img" in message and message["preview_img"]:
-                st.image(message["preview_img"], width=400, caption="Rendu visuel du modèle 3D")
+            if "preview_url" in message and message["preview_url"]:
+                st.image(message["preview_url"], width=400, caption="Rendu visuel du modèle 3D")
             if "zip_data" in message and message["zip_data"]:
                 st.download_button(
                     label="📦 Télécharger le pack 3D complet (STL + Blender depuis votre photo)",
@@ -264,7 +266,7 @@ with tab_chat:
         with st.chat_message("assistant"):
             zip_data = None
             zip_key = None
-            preview_io = None
+            preview_url = None
 
             with st.spinner("🧠 Analyse de la photo et génération du rendu 3D et Blender..."):
                 time.sleep(1.2)
@@ -273,12 +275,12 @@ with tab_chat:
                         profile = extract_image_profile(active_image)
                         stl_data = generate_image_driven_stl(profile, height=50.0)
                         blender_py = generate_blender_script_from_image(profile, 50.0)
-                        preview_io = generate_visual_preview(active_image, 50.0)
+                        preview_url = generate_visual_preview_base64(active_image, 50.0)
                     else:
                         profile = {"contrast_peaks": [1.0]*9, "name": "modele_standard"}
                         stl_data = generate_image_driven_stl(profile, height=50.0)
                         blender_py = generate_blender_script_from_image(profile, 50.0)
-                        preview_io = None
+                        preview_url = None
 
                     report_txt = "=== RAPPORT 3D FIDÈLE À L'IMAGE - HELP MODÈLE 3D ===\n"
                     
@@ -300,8 +302,8 @@ with tab_chat:
                     answer = f"💡 Une erreur est survenue : {str(e)}"
 
             st.markdown(answer)
-            if preview_io:
-                st.image(preview_io, width=400, caption="Rendu visuel du modèle 3D")
+            if preview_url:
+                st.image(preview_url, width=400, caption="Rendu visuel du modèle 3D")
             if zip_data:
                 st.download_button(
                     label="📦 Télécharger le pack 3D complet (STL + Blender depuis votre photo)",
@@ -314,7 +316,7 @@ with tab_chat:
             st.session_state.messages.append({
                 "role": "assistant",
                 "content": answer,
-                "preview_img": preview_io,
+                "preview_url": preview_url,
                 "zip_data": zip_data,
                 "zip_key": zip_key
             })
@@ -334,11 +336,11 @@ with tab_studio:
                 profile = extract_image_profile(active_image)
                 stl_bytes = generate_image_driven_stl(profile, height_val)
                 blend_script = generate_blender_script_from_image(profile, height_val)
-                prev = generate_visual_preview(active_image, height_val)
+                prev_url = generate_visual_preview_base64(active_image, height_val)
                 
                 st.success("Modèle 3D et rendu générés avec succès !")
-                if prev:
-                    st.image(prev, width=400, caption="Rendu visuel du modèle 3D")
+                if prev_url:
+                    st.image(prev_url, width=400, caption="Rendu visuel du modèle 3D")
                 
                 col1, col2 = st.columns(2)
                 with col1:
