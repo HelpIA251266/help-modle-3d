@@ -73,7 +73,7 @@ st.markdown("""
 st.markdown("""
 <div>
     <p class="main-title">🖨️ Help Modèle 3D - Studio Vision IA</p>
-    <p class="subtitle">Convertissez vos photos en modèles 3D détaillés et scripts Blender avec un aperçu visuel instantané.</p>
+    <p class="subtitle">Convertissez vos photos en modèles 3D détaillés, calculez vos débits et utilisez vos scripts Blender.</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -106,7 +106,7 @@ def extract_image_profile(image_file):
     except Exception:
         return {"brightness_factor": 0.5, "contrast_peaks": [1.0]*9, "name": "modele_defaut"}
 
-# Génération d'une image visuelle claire convertie en base64 pour affichage garanti
+# Génération d'une image visuelle claire convertie en base64
 def generate_visual_preview_base64(image_file, height):
     try:
         base_img = Image.open(image_file).convert("RGB")
@@ -120,7 +120,6 @@ def generate_visual_preview_base64(image_file, height):
         base_img.save(img_io, format='PNG')
         img_io.seek(0)
         
-        # Encodage Base64 pour un affichage HTML/Streamlit infaillible
         encoded = base64.b64encode(img_io.getvalue()).decode()
         return f"data:image/png;base64,{encoded}"
     except Exception:
@@ -322,8 +321,32 @@ with tab_chat:
             })
 
 with tab_calc:
-    st.markdown("### 🧮 Calculateur de Débit & Coûts")
-    st.info("Outil d'optimisation des paramètres d'impression.")
+    st.markdown("### 🧮 Calculateur de Débit Volumétrique & Coûts d'Impression")
+    st.markdown("Calculez instantanément votre débit d'extrusion en mm³/s et le coût de revient total de votre pièce.")
+    
+    col_c1, col_c2 = st.columns(2)
+    with col_c1:
+        st.markdown("#### ⚙️ Paramètres d'extrusion")
+        layer_h = st.number_input("Hauteur de couche (mm) :", min_value=0.08, max_value=0.6, value=0.2, step=0.02)
+        line_w = st.number_input("Largeur de ligne (mm) :", min_value=0.3, max_value=1.0, value=0.45, step=0.05)
+        print_speed = st.number_input("Vitesse d'impression (mm/s) :", min_value=10.0, max_value=350.0, value=65.0, step=5.0)
+    with col_c2:
+        st.markdown("#### 💰 Paramètres financiers")
+        weight_g = st.number_input("Poids estimé de la pièce (g) :", min_value=1.0, value=50.0, step=5.0)
+        spool_price = st.number_input("Prix de la bobine 1kg (€) :", min_value=5.0, value=25.0, step=1.0)
+        print_hours = st.number_input("Temps d'impression estimé (h) :", min_value=0.1, value=4.0, step=0.5)
+
+    if st.button("Lancer les calculs de débit et coûts"):
+        vol_flow = layer_h * line_w * print_speed
+        material_cost = (weight_g / 1000.0) * spool_price
+        energy_cost = (120 / 1000.0) * print_hours * 0.25
+        total_cost = material_cost + energy_cost
+        
+        st.markdown("#### 📊 Résultats de l'analyse :")
+        col_r1, col_r2, col_r3 = st.columns(3)
+        col_r1.metric("Débit Volumétrique", f"{vol_flow:.2f} mm³/s", delta="Optimal < 15")
+        col_r2.metric("Coût Matière", f"{material_cost:.2f} €")
+        col_r3.metric("Coût Total de Revient", f"{total_cost:.2f} €")
 
 with tab_studio:
     st.markdown("### 📦 Studio CAO & Blender par l'image")
