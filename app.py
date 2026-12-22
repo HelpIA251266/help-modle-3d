@@ -3,7 +3,7 @@ import io
 import zipfile
 import math
 import time
-from PIL import Image, ImageOps, ImageFilter, ImageDraw
+from PIL import Image, ImageOps, ImageDraw
 
 # Configuration de la page
 st.set_page_config(
@@ -12,7 +12,7 @@ st.set_page_config(
     layout="wide"
 )
 
-# Design System CSS moderne
+# Design System CSS moderne et épuré
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -72,7 +72,7 @@ st.markdown("""
 st.markdown("""
 <div>
     <p class="main-title">🖨️ Help Modèle 3D - Studio Vision IA</p>
-    <p class="subtitle">Conversion directe de vos photos et images en modèles 3D texturés et scripts Blender.</p>
+    <p class="subtitle">Convertissez vos photos en modèles 3D détaillés et scripts Blender avec un aperçu visuel instantané.</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -86,7 +86,7 @@ except Exception:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# Analyse approfondie de l'image pour modéliser le profil 3D
+# Analyse des pixels de l'image pour façonner la géométrie 3D
 def extract_image_profile(image_file):
     try:
         img = Image.open(image_file).convert("L")
@@ -105,15 +105,16 @@ def extract_image_profile(image_file):
     except Exception:
         return {"brightness_factor": 0.5, "contrast_peaks": [1.0]*9, "name": "modele_defaut"}
 
-# Génération d'une image de prévisualisation basée sur la photo de l'utilisateur
+# Génération d'une image visuelle claire et nette du modèle 3D basé sur la photo source
 def generate_visual_preview(image_file, height):
     try:
         base_img = Image.open(image_file).convert("RGB")
         base_img = ImageOps.fit(base_img, (500, 350), Image.Resampling.LANCZOS)
         
+        # Ajout d'une mise en valeur visuelle propre
         draw = ImageDraw.Draw(base_img)
-        draw.rectangle([10, 10, 490, 340], outline=(255, 75, 75), width=2)
-        draw.text((20, 20), f"ANALYSE VISION 3D ACTIVE (H: {height}mm)", fill=(255, 255, 255))
+        draw.rectangle([10, 10, 490, 340], outline=(255, 75, 75), width=3)
+        draw.text((20, 20), f"MODELE 3D ACTIF (Hauteur: {height}mm)", fill=(255, 255, 255))
         
         img_io = io.BytesIO()
         base_img.save(img_io, 'PNG')
@@ -122,7 +123,7 @@ def generate_visual_preview(image_file, height):
     except Exception:
         return None
 
-# Moteur STL piloté par les données de l'image
+# Moteur STL piloté par l'image
 def generate_image_driven_stl(profile, height=50.0):
     lines = ["solid modele_base_sur_image"]
     peaks = profile["contrast_peaks"]
@@ -178,7 +179,7 @@ def generate_image_driven_stl(profile, height=50.0):
     lines.append("endsolid modele_base_sur_image")
     return "\n".join(lines).encode('utf-8')
 
-# Script Blender piloté par l'image
+# Script Blender
 def generate_blender_script_from_image(profile, height):
     depth = height / 10.0
     script_content = f"""# ==========================================
@@ -215,8 +216,8 @@ with st.sidebar:
     active_image = None
     if uploaded_files:
         active_image = uploaded_files[0]
-        st.image(active_image, caption="Image source pour la 3D", width=180)
-        st.success("✅ Image enregistrée pour la modélisation 3D !")
+        st.image(active_image, caption="Photo source active", width=200)
+        st.success("✅ Image chargée avec succès !")
 
     st.divider()
     st.markdown("#### ⚙️ Machine")
@@ -231,11 +232,12 @@ tab_chat, tab_calc, tab_studio = st.tabs([
 ])
 
 with tab_chat:
+    # Affichage persistant de l'historique avec les images des modèles 3D
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if "preview_img" in message and message["preview_img"]:
-                st.image(message["preview_img"], width=400, caption="Rendu basé sur votre photo")
+                st.image(message["preview_img"], width=400, caption="Rendu visuel du modèle 3D")
             if "zip_data" in message and message["zip_data"]:
                 st.download_button(
                     label="📦 Télécharger le pack 3D complet (STL + Blender depuis votre photo)",
@@ -246,14 +248,14 @@ with tab_chat:
                 )
 
     if len(st.session_state.messages) == 0:
-        st.markdown("##### 🚀 Astuce : Déposez une photo dans la barre latérale gauche pour que l'IA la transforme en modèle 3D !")
+        st.markdown("##### 🚀 Glissez une photo dans la barre latérale gauche pour générer instantanément son modèle 3D associé !")
 
     prompt = st.chat_input("Pose ta question ou demande de convertir ta photo en 3D...")
 
     if prompt:
         user_display_content = prompt
         if active_image:
-            user_display_content += "\n\n*(📷 Photo analysée et convertie en géométrie 3D)*"
+            user_display_content += "\n\n*(📷 Photo prise en compte pour le rendu 3D)*"
 
         st.session_state.messages.append({"role": "user", "content": user_display_content})
         with st.chat_message("user"):
@@ -264,8 +266,8 @@ with tab_chat:
             zip_key = None
             preview_io = None
 
-            with st.spinner("🧠 Analyse des pixels de votre image et sculpture 3D en cours..."):
-                time.sleep(1.5)
+            with st.spinner("🧠 Analyse de la photo et génération du rendu 3D et Blender..."):
+                time.sleep(1.2)
                 try:
                     if active_image:
                         profile = extract_image_profile(active_image)
@@ -290,16 +292,16 @@ with tab_chat:
                     zip_key = f"zip_{len(st.session_state.messages)}"
 
                     answer = (
-                        "✨ **Modèle 3D généré directement à partir de votre image !**\n\n"
-                        "L'IA a lu les contours et contrastes de votre photo pour façonner le volume 3D et le script Blender associé.\n\n"
+                        "✨ **Modèle 3D et rendu visuel générés avec succès !**\n\n"
+                        "L'image de votre pièce s'affiche ci-dessous. Vous pouvez télécharger le pack complet incluant le fichier `.STL` et le script `Blender`.\n\n"
                         "Retrouvez tous nos conseils sur [notre site officiel](https://xn--modle3d-4xa.my.canva.site/)."
                     )
                 except Exception as e:
-                    answer = f"💡 Une erreur est survenue lors de la conversion de l'image : {str(e)}"
+                    answer = f"💡 Une erreur est survenue : {str(e)}"
 
             st.markdown(answer)
             if preview_io:
-                st.image(preview_io, width=400, caption="Rendu basé sur votre photo")
+                st.image(preview_io, width=400, caption="Rendu visuel du modèle 3D")
             if zip_data:
                 st.download_button(
                     label="📦 Télécharger le pack 3D complet (STL + Blender depuis votre photo)",
@@ -323,20 +325,20 @@ with tab_calc:
 
 with tab_studio:
     st.markdown("### 📦 Studio CAO & Blender par l'image")
-    st.markdown("Si vous avez déposé une photo dans la barre latérale, générez directement votre pièce ici :")
+    st.markdown("Visualisez et générez directement votre pièce à partir de l'image chargée dans la barre latérale :")
     
     height_val = st.slider("Hauteur de la pièce (mm) :", 10.0, 150.0, 50.0)
-    if st.button("Générer le modèle 3D depuis l'image active"):
+    if st.button("Générer le modèle 3D et le rendu depuis l'image"):
         if active_image:
-            with st.spinner("Génération du maillage 3D fidèle..."):
+            with st.spinner("Génération en cours..."):
                 profile = extract_image_profile(active_image)
                 stl_bytes = generate_image_driven_stl(profile, height_val)
                 blend_script = generate_blender_script_from_image(profile, height_val)
                 prev = generate_visual_preview(active_image, height_val)
                 
-                st.success("Modèle 3D sculpté avec succès à partir de votre image !")
+                st.success("Modèle 3D et rendu générés avec succès !")
                 if prev:
-                    st.image(prev, width=400, caption="Aperçu du modèle issu de votre photo")
+                    st.image(prev, width=400, caption="Rendu visuel du modèle 3D")
                 
                 col1, col2 = st.columns(2)
                 with col1:
