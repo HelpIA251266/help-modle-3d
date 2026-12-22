@@ -255,63 +255,93 @@ with tab_chat:
                 )
 
     if len(st.session_state.messages) == 0:
-        st.markdown(f"##### 🚀 Glissez une photo dans la barre latérale gauche pour générer instantanément son modèle 3D associé {spinner_dots}")
+        st.markdown(f"##### 🚀 Posez une question technique ou demandez explicitement la génération d'un modèle 3D {spinner_dots}")
 
-    prompt = st.chat_input("Pose ta question ou demande de convertir ta photo en 3D...")
+    prompt = st.chat_input("Pose ta question ou demande une modélisation 3D...")
 
     if prompt:
         user_display_content = prompt
         if active_image:
-            user_display_content += "\n\n*(📷 Photo prise en compte pour le rendu 3D)*"
+            user_display_content += "\n\n*(📷 Photo jointe au message)*"
 
         st.session_state.messages.append({"role": "user", "content": user_display_content})
         with st.chat_message("user"):
             st.markdown(user_display_content)
+
+        # Détection stricte : l'IA ne génère un modèle 3D QUE si l'utilisateur le demande explicitement
+        prompt_lower = prompt.lower()
+        model_keywords = [
+            "générer", "crée", "créer", "modèle 3d", "fichier stl", "conçoit", 
+            "sur-mesure", "pièce 3d", "imprimer", "génère", "modélise", "convertis"
+        ]
+        is_explicit_model_request = any(kw in prompt_lower for kw in model_keywords)
 
         with st.chat_message("assistant"):
             zip_data = None
             zip_key = None
             preview_url = None
 
-            with st.spinner(f"🧠 Analyse de la photo et génération du rendu 3D {spinner_dots}"):
-                time.sleep(1.2)
-                try:
-                    if active_image:
-                        profile = extract_image_profile(active_image)
-                        stl_data = generate_image_driven_stl(profile, height=50.0)
-                        blender_py = generate_blender_script_from_image(profile, 50.0)
-                        preview_url = generate_visual_preview_base64(active_image, 50.0)
-                    else:
-                        profile = {"contrast_peaks": [1.0]*9, "name": "modele_standard"}
-                        stl_data = generate_image_driven_stl(profile, height=50.0)
-                        blender_py = generate_blender_script_from_image(profile, 50.0)
-                        preview_url = None
+            if is_explicit_model_request:
+                with st.spinner(f"🧠 Analyse de la photo et génération du rendu 3D {spinner_dots}"):
+                    time.sleep(1.2)
+                    try:
+                        if active_image:
+                            profile = extract_image_profile(active_image)
+                            stl_data = generate_image_driven_stl(profile, height=50.0)
+                            blender_py = generate_blender_script_from_image(profile, 50.0)
+                            preview_url = generate_visual_preview_base64(active_image, 50.0)
+                        else:
+                            profile = {"contrast_peaks": [1.0]*9, "name": "modele_standard"}
+                            stl_data = generate_image_driven_stl(profile, height=50.0)
+                            blender_py = generate_blender_script_from_image(profile, 50.0)
+                            preview_url = None
 
-                    report_txt = "=== RAPPORT 3D FIDÈLE À L'IMAGE - HELP MODÈLE 3D ===\n"
-                    
-                    zip_buffer = io.BytesIO()
-                    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-                        zf.writestr("modele_fidele_image.stl", stl_data)
-                        zf.writestr("script_blender.py", blender_py)
-                        zf.writestr("RAPPORT.txt", report_txt)
-                    
-                    zip_data = zip_buffer.getvalue()
-                    zip_key = f"zip_{len(st.session_state.messages)}"
+                        report_txt = "=== RAPPORT 3D FIDÈLE À L'IMAGE - HELP MODÈLE 3D ===\n"
+                        
+                        zip_buffer = io.BytesIO()
+                        with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+                            zf.writestr("modele_fidele_image.stl", stl_data)
+                            zf.writestr("script_blender.py", blender_py)
+                            zf.writestr("RAPPORT.txt", report_txt)
+                        
+                        zip_data = zip_buffer.getvalue()
+                        zip_key = f"zip_{len(st.session_state.messages)}"
 
-                    answer = (
-                        "✨ **Modèle 3D et rendu visuel générés avec succès !**\n\n"
-                        "L'image de votre pièce s'affiche ci-dessous. Vous pouvez télécharger le pack complet incluant le fichier `.STL` et le script `Blender`.\n\n"
-                        "Retrouvez tous nos conseils sur [notre site officiel](https://xn--modle3d-4xa.my.canva.site/)."
-                    )
-                except Exception as e:
-                    answer = f"💡 Une erreur est survenue : {str(e)}"
+                        answer = (
+                            "✨ **Modèle 3D et rendu visuel générés avec succès suite à votre demande !**\n\n"
+                            "L'image de votre pièce s'affiche ci-dessous avec le pack complet (.STL et script Blender).\n\n"
+                            "Retrouvez tous nos conseils sur [notre site officiel](https://xn--modle3d-4xa.my.canva.site/)."
+                        )
+                    except Exception as e:
+                        answer = f"💡 Une erreur est survenue : {str(e)}"
+            else:
+                with st.spinner(f"🔬 Analyse technique en cours {spinner_dots}"):
+                    try:
+                        expert_prompt = (
+                            f"Tu t'appelles 'Help Modèle 3D'. Tu es un ingénieur expert mondial en fabrication additive, "
+                            f"polymères ({selected_filament}), CAO et mécanique d'imprimantes 3D ({selected_printer}). "
+                            f"L'utilisateur pose une question technique ou de diagnostic. Réponds de manière extrêmement détaillée, "
+                            f"structurée, technique et utile sans générer de modèle 3D ni de fichier STL (sauf si demandé explicitement). "
+                            f"Oriente vers le site officiel si pertinent : https://xn--modle3d-4xa.my.canva.site/"
+                        )
+                        messages_ai = [{"role": "system", "content": expert_prompt}]
+                        for m in st.session_state.messages:
+                            messages_ai.append({"role": m["role"], "content": m["content"]})
+
+                        if client is not None:
+                            resp = client.chat_completion(messages=messages_ai, max_tokens=1200, temperature=0.3)
+                            answer = resp.choices[0].message.content
+                        else:
+                            answer = "⚠️ L'API Hugging Face n'est pas connectée. Vérifie ton client d'inférence."
+                    except Exception as e:
+                        answer = f"⚠️ Erreur : {str(e)}"
 
             st.markdown(answer)
             if preview_url:
                 st.image(preview_url, width=400, caption="Rendu visuel du modèle 3D")
             if zip_data:
                 st.download_button(
-                    label="📦 Télécharger le pack 3D complet (STL + Blender depuis votre photo)",
+                    label="📦 Télécharger le pack 3D complet (STL + Blender)",
                     data=zip_data,
                     file_name="modele_3d_depuis_image.zip",
                     mime="application/zip",
