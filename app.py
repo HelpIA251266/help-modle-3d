@@ -4,6 +4,7 @@ import zipfile
 import math
 import time
 import base64
+from datetime import datetime
 from PIL import Image, ImageOps, ImageDraw
 
 # Configuration de la page
@@ -12,6 +13,11 @@ st.set_page_config(
     page_icon="🖨️", 
     layout="wide"
 )
+
+# Vérification de la période hivernale (jusqu'au 15 janvier 2027)
+current_date = datetime.now()
+target_limit = datetime(2027, 1, 15)
+spinner_dots = "❄️❄️❄️" if current_date <= target_limit else "..."
 
 # Design System CSS moderne et épuré
 st.markdown("""
@@ -70,7 +76,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-st.markdown("""
+st.markdown(f"""
 <div>
     <p class="main-title">🖨️ Help Modèle 3D - Studio Vision IA</p>
     <p class="subtitle">Convertissez vos photos en modèles 3D détaillés, calculez vos débits et utilisez vos scripts Blender.</p>
@@ -249,7 +255,7 @@ with tab_chat:
                 )
 
     if len(st.session_state.messages) == 0:
-        st.markdown("##### 🚀 Glissez une photo dans la barre latérale gauche pour générer instantanément son modèle 3D associé !")
+        st.markdown(f"##### 🚀 Glissez une photo dans la barre latérale gauche pour générer instantanément son modèle 3D associé {spinner_dots}")
 
     prompt = st.chat_input("Pose ta question ou demande de convertir ta photo en 3D...")
 
@@ -267,7 +273,7 @@ with tab_chat:
             zip_key = None
             preview_url = None
 
-            with st.spinner("🧠 Analyse de la photo et génération du rendu 3D et Blender..."):
+            with st.spinner(f"🧠 Analyse de la photo et génération du rendu 3D {spinner_dots}"):
                 time.sleep(1.2)
                 try:
                     if active_image:
@@ -355,7 +361,7 @@ with tab_studio:
     height_val = st.slider("Hauteur de la pièce (mm) :", 10.0, 150.0, 50.0)
     if st.button("Générer le modèle 3D et le rendu depuis l'image"):
         if active_image:
-            with st.spinner("Génération en cours..."):
+            with st.spinner(f"Génération en cours {spinner_dots}"):
                 profile = extract_image_profile(active_image)
                 stl_bytes = generate_image_driven_stl(profile, height_val)
                 blend_script = generate_blender_script_from_image(profile, height_val)
